@@ -29,6 +29,16 @@ export const RELEASES = [
 
 export const storageKey = "life-git-demo.commits.zh-cn.v4";
 
+// 浏览器里可能存着旧的 Life Commit 列表。加载时把个人资料里新增/更新的条目合并进来，
+// 自己手动新建的 commit 保持不变。
+export function hydrateCommits(stored) {
+  if (!Array.isArray(stored) || !stored.length) return INITIAL_COMMITS;
+  const freshById = new Map(INITIAL_COMMITS.map((commit) => [commit.id, commit]));
+  const merged = stored.map((commit) => (commit.id.startsWith("life") && freshById.has(commit.id) ? freshById.get(commit.id) : commit));
+  const known = new Set(merged.map((commit) => commit.id));
+  return [...merged, ...INITIAL_COMMITS.filter((commit) => !known.has(commit.id))];
+}
+
 export function makeCommitId() {
   const values = new Uint32Array(2);
   crypto.getRandomValues(values);

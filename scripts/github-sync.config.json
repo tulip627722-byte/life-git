@@ -1,0 +1,104 @@
+{
+  "owner": "tulip627722-byte",
+  "maxGalleryImages": 3,
+  "maxImageKB": 900,
+  "projects": [
+    {
+      "slug": "advx-bmo",
+      "repo": "advx-bmo",
+      "gallery": []
+    },
+    {
+      "slug": "anti-fomo",
+      "repo": "Anti-fomo",
+      "gallery": []
+    },
+    {
+      "slug": "coffee-decision",
+      "repo": "Coffee-Decision",
+      "gallery": []
+    },
+    {
+      "slug": "prompt-reverse",
+      "repo": "Prompt-reverse",
+      "gallery": []
+    },
+    {
+      "slug": "my-college-work",
+      "repo": "my-college-work",
+      "gallery": []
+    },
+    {
+      "slug": "life-git",
+      "repo": "life-git",
+      "gallery": []
+    },
+    {
+      "slug": "multimodal-fusion",
+      "repo": "signal-processing-multimodal-fusion",
+      "gallery": [
+        {
+          "path": "docs/images/multiview-dashboard.png",
+          "alt": "多源数据同步采集的多视角仪表盘",
+          "caption": "四路数据在同一个界面里同步显示，先保证看得见、对得上。"
+        },
+        {
+          "path": "docs/images/20261210_realtime_capture.png",
+          "alt": "雷达与相机实时采集画面",
+          "caption": "实时采集界面：相机画面与雷达点云同时刷新。"
+        },
+        {
+          "path": "docs/images/20261202_view_take_three_cloud_fusion.png",
+          "alt": "雷达、相机与激光雷达点云融合结果",
+          "caption": "外参标定完成后，三路点云落在同一个坐标系里。"
+        }
+      ]
+    },
+    {
+      "slug": "loom",
+      "repo": "loom",
+      "gallery": []
+    },
+    {
+      "slug": "plant-phenotyping",
+      "repo": "kinect-v2-plant-reconstruction",
+      "gallery": []
+    },
+    {
+      "slug": "ros2-rover",
+      "repo": "ros2-smart-rover-navigation",
+      "gallery": []
+    },
+    {
+      "slug": "xunyi",
+      "repo": "anker-hanker",
+      "gallery": [
+        {
+          "path": "assets/demo-cover.png",
+          "alt": "寻忆 Demo 的暖色首屏",
+          "caption": "静态交互原型：从珠珠回传原声，到把旧故事接回来。"
+        }
+      ]
+    },
+    {
+      "slug": "garden-sunlight",
+      "repo": "-",
+      "gallery": []
+    },
+    {
+      "slug": "inverted-pendulum",
+      "repo": "Inverted-pendulum",
+      "gallery": []
+    },
+    {
+      "slug": "rfid-wallet",
+      "repo": "rfid-wallet",
+      "gallery": []
+    },
+    {
+      "slug": "moisture-meter",
+      "repo": "-stm32-moisture-meter-modbus",
+      "gallery": []
+    }
+  ]
+}

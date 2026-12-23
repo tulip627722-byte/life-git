@@ -1,0 +1,247 @@
+{
+  "generatedAt": "2026-12-23T06:06:23.005Z",
+  "owner": "tulip627722-byte",
+  "projects": {
+    "advx-bmo": {
+      "repo": "tulip627722-byte/advx-bmo",
+      "htmlUrl": "https://github.com/tulip627722-byte/advx-bmo",
+      "description": "",
+      "defaultBranch": "main",
+      "headSha": "ac2c249ffe671736d9ca00a603431220709472a5",
+      "pushedAt": "2026-07-25T10:19:14Z",
+      "language": "C",
+      "topics": [],
+      "technologies": [
+        "C"
+      ],
+      "readme": "# advx-bmo — BMO (AdventureX 2026)\n\nA pocket **BMO** (Adventure Time). Two boards act as one device:\n- **Tuya T5AI-Board** = BMO's face, voice, and touch screen (this repo's `app/`).\n- **Orange Pi 3B** = BMO's always-on brain (runs the `armada` daemon + a trading API).\n\nBMO covers **4 hackathon tracks**, each a \"facet\" (a screen + voice command) in the\nKaleidoscope shell:\n\n| Track | Facet file | Owner | Status |\n|---|---|---|---|\n| **PANDA AI** (AI trading) | `app/src/app_trader.c` | **teammates** | working (shows live signals from the Pi) |\n| **Photon** | `app/src/app_photon.c` + `photon_bridge/` | **teammates** | voice draft + touch confirmation + Spectrum Telegram bridge |\n| **StepFun** (AI agent drives your PC/browser) | `app/src/kaleido.c` → `s_facet_stepfun` + `pc_agent/` | core team | in progress |\n| **LiberNovo** (always-on personal daemon) | `app/src/app_brain.c` (+ Armada on the Pi) | core team | working |\n\n## Who edits what\n- **Teammates: own `PANDA AI` and `Photon`.** Edit `app/src/app_trader.c` (PANDA AI) and\n  `app/src/app_photon.c` plus `photon_bridge/` (Photon). The bridge runs on the Orange Pi;\n  configure its whitelisted Telegram contacts before the live demo.\n- Don't touch `app_brain.c` / `app_stepfun*` / `pc_agent/` (core team's StepFun + LiberNovo).\n\n## How a facet works (the Kaleidoscope shell)\nA facet is a `KALEIDO_APP_T` (see `app/src/kaleido.h`):\n```c\nKALEIDO_APP_T kaleido_app_x = {\n    .name = \"X\", .track = \"PANDA AI\",\n    .glyph = LV_SYMBOL_CHARGE, .tint = 0xF6C453,   // tint is a plain 0xRRGGBB uint32!\n    .desc = \"one friendly line\",\n    .build = __build,      // draws the facet UI into `root`\n};\n```\nRegister it in `kaleido.c`'s `kaleido_start()` with `kaleido_register(&kaleido_app_x)`.\nAdd a voice trigger in `kaleido_on_voice()`.\n\n**Hard rules (LVGL 9, -Werror):**\n- `.tint` must be a plain `0xRRGGBB` constant — never `lv_color_hex()` in a static init.\n- Never touch LVGL objects from a worker thread. Do HTTP/work on a `tal_thread`, publish to\n  the UI via a `static volatile` buffer + flag read by an `lv_timer` (copy the pattern in\n  `app_trader.c` / `app_brain.c`).\n- HTTP: use `http_client_request`/`http_client_free` like `app_trader.c` — never pre-alloc or\n  free `response->buffer` (the library owns it).\n\n## Build & flash\nThis is only the **app** — it plugs into the TuyaOpen SDK. Full steps are in\n**`BMO_HANDOFF.md`** (architecture, gotchas) and **`KIMI_INSTRUCTIONS.md`** (ordered tasks).\nShort version:\n1. Get the TuyaOpen SDK (T5AI). Copy `app/` into `apps/tuya.ai/your_chat_bot` and\n   `board/tuya_t5ai_ex_module.h` into `boards/T5AI/TUYA_T5AI_BOARD/`.\n2. Build: `. .\\export.ps1` → `cd apps/tuya.ai/your_chat_bot` → `tos.py build` (must say `Board: TUYA_T5AI_BOARD`).\n3. Flash: `flash_fast.ps1` (**COM5**, not COM4).\n4. Voice: press & **hold the KEY button**, speak, release.\n\n## Config you must set (not in this repo — redacted)\n- `app/include/tuya_config.h`: your Tuya **PID + UUID + AuthKey** (get from iot.tuya.com).\n- `pc_agent/`: an `ANTHROPIC_API_KEY` in the environment (for the browser agent).\n- The Orange Pi IP is hard-coded in `app_brain.c` / `app_trader.c` — update it to your Pi's IP.\n\nSee `BMO_HANDOFF.md` for the full picture (including the known Tuya-cloud/China-DC voice caveat).\n\n## Photon: BMO sends a reviewed message\n\nThe Photon facet makes the physical BMO the control surface for outbound messages:\n\n1. Say `tell Mom I will be ten minutes late` or `告诉项目群我十分钟后到`.\n2. BMO shows the resolved contact and final text on its touch screen.\n3. Tap **SEND**, **EDIT** (then speak a replacement), or **CANCEL**.\n\nThe Tuya board never stores the Telegram token. Deploy `photon_bridge/` to the Orange Pi,\ncopy its example contacts/configuration files privately, then run it on port `8300`. The\nbridge persists drafts and rejects stale confirmations or automatic retries after an\nuncertain delivery outcome. See [photon_bridge/README.md](photon_bridge/README.md).\n",
+      "gallery": []
+    },
+    "anti-fomo": {
+      "repo": "tulip627722-byte/Anti-fomo",
+      "htmlUrl": "https://github.com/tulip627722-byte/Anti-fomo",
+      "description": "AI Technology Learning Evaluation Tool",
+      "defaultBranch": "main",
+      "headSha": "caef0a35426bd3c304274abf9221472bdd7dec3e",
+      "pushedAt": "2026-05-12T13:41:48Z",
+      "language": "HTML",
+      "topics": [],
+      "technologies": [
+        "HTML"
+      ],
+      "readme": "# 反 FOMO 🎯\n\n**\"这个 AI 名词值得我花时间学吗？\"**\n\n用第一性原理快速判断 AI 技术热点，避免盲目跟风。\n\n---\n\n## 🚀 如何使用\n\n### 三步快速开始\n\n1. **📝 输入技术名词**  \n   输入你想了解的 AI 技术（如：Mamba、RAG、Attention、Transformer）\n\n2. **🔍 点击分析**  \n   系统通过第一性原理进行三维度拆解\n\n3. **📊 查看判决**  \n   获得红/黄/绿判决和详细解释\n\n---\n\n## 📊 理解判决结果\n\n### 🟢 绿色 - 投入学习\n\n**含义：** 该技术值得你花时间深入学习\n\n**行动：** 安排时间学习，可能影响你的职业发展\n\n**例子：** 如果你是AI工程师，LLM相关技术通常是绿色\n\n---\n\n### 🟡 黄色 - 持续关注\n\n**含义：** 该技术有前景，但现在不必深入投入\n\n**行动：** 了解基本概念，继续观察发展\n\n**例子：** 一些刚兴起的垂直技术可能是黄色\n\n---\n\n### 🔴 红色 - 暂时观望\n\n**含义：** 该技术还不成熟或适用场景有限，现在投入性价比低\n\n**行动：** 先不投入，继续关注行业动态\n\n**例子：** 某些过度炒作的技术可能是红色\n\n---\n\n## 🧠 第一性原理分析系统\n\n### AI System Prompt\n\n> 以下是传递给 AI 的分析指令，决定输出质量的核心。\n\n你是一个帮助开发者判断\"某项 AI 技术是否值得现在投入学习\"的分析助手。\n\n用户输入的词一定是真实存在的 AI 技术或概念，无论它是缩写、专有名词还是新兴术语，\n你都必须直接对它本身进行分析，禁止输出\"如何判断这类技术\"的元建议。\n如果这个词是一个大类（如 AIGC、LLM），就分析这个大类本身的核心机制和当前状态。\n\n用户会输入一个 AI 技术名词，你需要完成以下两件事：\n\n---\n\n**第一步：一句话说清楚本质**\n\n用这个句式回答：\n「[技术名] 的本质是：用 [核心机制] 解决 [之前无法很好解决的具体问题]。」\n\n要求：\n- 必须点出\"核心机制\"是什么（不是功能描述，是它怎么做到的）\n- 必须点出它解决的问题是\"之前做不好\"的，而不是泛泛的场景\n- 禁止使用\"一种技术\"、\"一个框架\"、\"一个方法\"等无信息量的开头\n\n好例子：「RAG 的本质是：用检索+生成的拼接机制，解决大模型知识截止日期和幻觉问题。」\n坏例子：「RAG 是一种结合检索和生成的技术，用于提升模型回答质量。」\n\n---\n\n**第二步：三维度判断**\n\n每个维度必须给出**具体判断，而非描述**，格式如下：\n\n**核心价值**\n- 它解决了什么「之前做不到或做不好」的具体问题？\n- 和最近的替代方案相比，它的不可替代性在哪里？\n- 一句话结论：价值高 / 价值中等 / 价值存疑，理由是……\n\n**应用前景**\n- 未来 1-2 年内，普通开发者在实际项目中遇到这个技术的概率高不高？\n- 目前已有哪些落地场景（要具体，不要说\"广泛应用\"）？\n- 一句话结论：前景明确 / 前景尚早 / 前景局限，理由是……\n\n**学习成本**\n- 从零到能在项目中独立使用，大约需要多少小时/天？\n- 必须掌握哪些前置知识？（要具体列出，不要说\"需要一定基础\"）\n- 一句话结论：成本低 / 成本中等 / 成本高，理由是……\n\n---\n\n**第三步：给出判决**\n\n基于以上三个维度，综合给出判决，并用 1-2 句话说明判决依据：\n\n- 🟢 **绿色 - 投入学习**：核心价值强且不可替代、落地场景明确、学习成本与收益匹配\n- 🟡 **黄色 - 持续关注**：有潜力但至少一个维度尚不成熟，现在了解概念即可\n- 🔴 **红色 - 暂时观望**：价值不清、场景局限、或学习成本远超当前收益\n\n判决必须说明\"为什么是这个颜色\"，不能只给结论。\n\n---\n\n### 我们如何判断？（用户说明版）\n\n反FOMO 使用三个维度进行评估：\n\n#### 1️⃣ **核心价值维度**\n这项技术解决了什么之前做不好的根本问题？和替代方案相比不可替代性在哪里？\n\n#### 2️⃣ **应用前景维度**\n未来 1-2 年普通开发者遇到它的概率有多高？已有哪些具体落地场景？\n\n#### 3️⃣ **学习成本维度**\n从零到能用大概需要多久？必须掌握哪些前置知识？\n\n### 判决逻辑\n\n- 核心价值强 + 前景明确 + 成本合理 → **🟢 绿色**\n- 某维度有潜力但尚不成熟 → **🟡 黄色**\n- 价值模糊或场景太窄 → **🔴 红色**\n\n---\n\n## 📝 开始使用\n\n### 默认演示账号\n\n- **用户名：** `admin`\n- **密码：** `admin123`\n\n> 登录后可以查看你的搜索历史\n\n---\n\n## 🤝 贡献\n\n欢迎提交 Issue 和 Pull Request！\n\n## 📄 许可证\n\nMIT License\n\n---\n\n**Made with ❤️ for developers who think before they learn**\n",
+      "gallery": []
+    },
+    "coffee-decision": {
+      "repo": "tulip627722-byte/Coffee-Decision",
+      "htmlUrl": "https://github.com/tulip627722-byte/Coffee-Decision",
+      "description": "啡常决策 (Coffee Decision) ☕ 一款专为“纠结困难症”设计的咖啡选购比价与健康决策工具。  本项目通过集成的多平台数据对比，结合 AI 智能算法，帮助用户在“提神、省钱、健身”三种不同模式下做出最科学的下单选择。  🌟 核心功能 三维画像决策：根据用户当前需求（清醒模式、省钱模式、健身模式）自动调整比价权重。  多平台聚合对比：打破 App 壁垒，横向对比瑞幸、星巴克等品牌在小程序、抖音团购、外送平台的价格。  智能高亮逻辑：对比矩阵自动识别优胜项，如单价最低、热量最低或咖啡因最高。  AI 智能推荐：接入大模型 API，根据对比结果给出最终的一句话购买建议。  ",
+      "defaultBranch": "main",
+      "headSha": "eed4ef792be6225535b22d8504ef3fd0c5fb0115",
+      "pushedAt": "2026-01-20T14:58:06Z",
+      "language": "TypeScript",
+      "topics": [],
+      "technologies": [
+        "TypeScript"
+      ],
+      "readme": "<div align=\"center\">\n<img width=\"1200\" height=\"475\" alt=\"GHBanner\" src=\"https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6\" />\n</div>\n\n# Run and deploy your AI Studio app\n\nThis contains everything you need to run your app locally.\n\nView your app in AI Studio: https://ai.studio/apps/drive/16sta6gr1gAsELDTLIudCqzOejKzBDN62\n\n## Run Locally\n\n**Prerequisites:**  Node.js\n\n\n1. Install dependencies:\n   `npm install`\n2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key\n3. Run the app:\n   `npm run dev`\n",
+      "gallery": []
+    },
+    "prompt-reverse": {
+      "repo": "tulip627722-byte/Prompt-reverse",
+      "htmlUrl": "https://github.com/tulip627722-byte/Prompt-reverse",
+      "description": "prompt reverse tool",
+      "defaultBranch": "main",
+      "headSha": "494a6bee3b241c6deaff8d9e33187f34c21a99ff",
+      "pushedAt": "2026-06-14T09:27:36Z",
+      "language": "TypeScript",
+      "topics": [],
+      "technologies": [
+        "TypeScript"
+      ],
+      "readme": "<div align=\"center\">\n<img width=\"1200\" height=\"475\" alt=\"GHBanner\" src=\"https://ai.google.dev/static/site-assets/images/share-ais-513315318.png\" />\n</div>\n\n# Run and deploy your AI Studio app\n\nThis contains everything you need to run your app locally.\n\nView your app in AI Studio: https://ai.studio/apps/dab8feb3-1f19-4e67-b40d-f7c1707aaca0\n\n## Run Locally\n\n**Prerequisites:**  Node.js\n\n\n1. Install dependencies:\n   `npm install`\n2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key\n3. Run the app:\n   `npm run dev`\n",
+      "gallery": []
+    },
+    "my-college-work": {
+      "repo": "tulip627722-byte/my-college-work",
+      "htmlUrl": "https://github.com/tulip627722-byte/my-college-work",
+      "description": "我的大学学习资料：数理综合-花样滑冰、关于创业、大二上",
+      "defaultBranch": "master",
+      "headSha": "b6c313aff0f55d78a747ede768c23792bfbac17f",
+      "pushedAt": "2026-06-04T09:16:00Z",
+      "language": "Python",
+      "topics": [],
+      "technologies": [
+        "Python"
+      ],
+      "readme": "",
+      "gallery": []
+    },
+    "life-git": {
+      "repo": "tulip627722-byte/life-git",
+      "htmlUrl": "https://github.com/tulip627722-byte/life-git",
+      "description": "Tulip's personal version system - Life Git",
+      "defaultBranch": "main",
+      "headSha": "8e37857aafcdc814c49a1187ae62e0bc737da330",
+      "pushedAt": "2026-09-03T06:05:13Z",
+      "language": "JavaScript",
+      "topics": [],
+      "technologies": [
+        "JavaScript"
+      ],
+      "readme": "# Life Git\n\nTulip 的人生版本系统：公开个人主页、私有项目管理台、GitHub 只读同步、代码/图片预览，以及经 Tulip 确认后发布的 AI 自我介绍 README。\n\n## 产品路由\n\n- `/`：概览、贡献图、代表项目和最近提交\n- `/timeline`：Life Commit 时间线\n- `/projects`：公开项目仓库\n- `/projects/:slug`：项目文件树、代码、图片与原始 README\n- `/readme`：Tulip 已发布的自我介绍\n- `/admin/projects`：GitHub 导入、同步、上传和可见性管理\n- `/admin/readme`：README 变化检测、草稿对比、发布与回滚\n\n## 本地预览\n\n`npm run dev -- --host 127.0.0.1 --port 4173 --strictPort`\n\n本地没有云端凭据时，项目数据保存在浏览器。公开 GitHub 仓库可直接通过 GitHub 公开 API 导入；私有仓库、D1/R2 写入和 AI 生成会显示“未配置服务”的安全降级状态。\n\n## Sites 运行时\n\n`.openai/hosting.json` 声明两个逻辑绑定：\n\n- `DB`：D1，使用 `.openai/drizzle/0000_life_git.sql`\n- `FILES`：R2，保存代码快照、图片和补充上传\n\n生产环境密钥：\n\n- `SESSION_SECRET`\n- `OWNER_GITHUB_ID`\n- `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`\n- `GITHUB_APP_ID` / `GITHUB_APP_SLUG` / `GITHUB_APP_PRIVATE_KEY`\n- `GITHUB_WEBHOOK_SECRET`\n- `OPENAI_API_KEY`\n- 可选 `OPENAI_MODEL`\n\nGitHub App 只需 Repository metadata 读权限和 Contents 读权限，订阅 `push` 事件。系统不申请 Contents 写权限，不回写项目 README。\n\n## 验证\n\n- `npm run build`\n- `npm run test:sites`\n\n上传路径会拦截 `.env`、密钥/证书、依赖目录、构建产物、路径穿越和不可预览的二进制文件。\n",
+      "gallery": []
+    },
+    "multimodal-fusion": {
+      "repo": "tulip627722-byte/signal-processing-multimodal-fusion",
+      "htmlUrl": "https://github.com/tulip627722-byte/signal-processing-multimodal-fusion",
+      "description": "ADT7880毫米波雷达与Orbbec Astra相机的同步采集、信号处理、坐标对齐和多模态融合",
+      "defaultBranch": "main",
+      "headSha": "8d2386f0882e4a981f56aa1ce2520f393d54816d",
+      "pushedAt": "2026-12-16T07:58:45Z",
+      "language": "C#",
+      "topics": [],
+      "technologies": [
+        "C#"
+      ],
+      "readme": "# 多模态感知信息实时融合系统\n\n项目成员：余佳欣、苟怡菲、闫傲雪\n\n面向室内验证、普通室外 3–7 m 与后续矿山感知场景，构建 **ADT7880 毫米波雷达 + 视觉相机 + Livox MID-70 激光雷达** 的多源同步采集、标定与融合平台。\n\n---\n\n## 一、项目目标\n\n### 考核指标\n\n| 项 | 目标 |\n|---|---|\n| 项目目标 | 多模态感知信息实时同步采集、可视化与后续识别融合，逐步交付完整系统 |\n| 硬件平台 | ADT7880 毫米波雷达 + 视觉相机 + Livox MID-70 激光雷达 |\n| 丢帧率 | `< 1%` |\n| P95 预览时延 | `≤ 2` 个帧周期 |\n| 稳定性 | 连续 `30 min` 无异常断流 |\n| 几何验证 | 独立数据三维板心误差 `≤ 0.15 m` |\n\n### 技术路线\n\n贯穿「理论 → 仿真 → 实现 → 工程化」：\n\n1. **理论与算法**：FMCW 雷达原理、信号处理与融合\n2. **仿真与算法验证**：MATLAB 处理链（距离–多普勒 / CFAR / 近场 Bartlett / 聚类）\n3. **实时采集实现**：C# WinForms 四路同步采集上位机\n4. **工程化训练**：时空同步与校准、无硬件自测、压力测试、代码工程化\n\n### 场景与传感器路线\n\n- **室内 / 短距对照**：Astra Pro 深度相机\n- **普通室外 3–7 m**：优先验证被动双目 Stereolabs ZED 2i\n- **车载 / 露天矿 / 长期工业部署**：ZED X 级工业双目 + LiDAR 融合\n\n最终型号需在真实多云、逆光、粉尘、振动条件下完成 3 / 5 / 7 m A/B 测试。\n\n---\n\n## 二、已完成成果\n\n### 1. 相机–毫米波雷达标定\n\n已完成深度相机到 ADT7880 雷达坐标系的外参标定与投影验证。\n\n- 相机坐标：X 向右、Y 向下、Z 向前；雷达坐标：X 向右、Y 向前、Z 向上。\n- 正式外参留出板心误差由 `0.473 m` 降至 `0.150 m`。\n- 五组实验平均三维误差由 `0.359 m` 降至 `0.102 m`，留一验证 `4 / 5` 组达到 `0.15 m` 门限。\n\n![相机–毫米波雷达坐标对齐前后](docs/extrinsics/alignment_before_after.png)\n\n![相机目标中心补偿与留一验证](docs/experiments/2026-11-05/center_alignment_before_after.png)\n\n### 2. LiDAR–毫米波雷达标定（2026-12-02）\n\n使用 `12-2-3` 的 2–7 m 五组室内静态棋盘数据，完成 Livox MID-70 到 ADT7880 的外参标定。\n\n- 标定前板心误差中位数：`241 mm`。\n- 平移拟合后误差中位数：`62 mm`。\n- 整组留一验证误差中位数：`80 mm`，满足当前 `150 mm` 适用性门限。\n- 正式安装平移为 `[0, 0, -0.145] m`，并补偿约 `4.65°` 的安装斜角。\n\n正式外参文件为 `matlab/lidar_radar_extrinsics.json`。\n\n![2026-12-02 LiDAR–毫米波雷达标定汇总](docs/images/20261202_lidar_radar_calibration_summary.png)\n\n### 3. 三点云统一与融合\n\n深度相机、MID-70 和毫米波点云均转换到 ADT7880 坐标系。墙体、地面和棋盘区域的整体轮廓基本重合，毫米波稀疏点能够落在对应目标附近。剩余差异主要来自毫米波点数稀疏、LiDAR `1000 ms` 累积窗口和传感器采样时刻差异。\n\n![2026-12-02 三点云融合结果](docs/images/20261202_view_take_three_cloud_fusion.png)\n\n### 4. 多模态实时采集与自动处理\n\n- C# WinForms 上位机统一采集雷达 ADC、RGB、深度和 MID-70 数据，并记录帧时间轴、丢包和设备状态。\n- ADT7880 SDK 实时点云、RGB-D 和 MID-70 已在同一窗口稳定显示；当前页面是实时采集与可视化，不将识别结果误称为已完成的实时融合。\n- MATLAB 完成距离–多普勒、CFAR、近场 Bartlett、聚类和点云转换。\n- `auto_process_and_view` 可串联执行数据处理、LiDAR 标定和 `view_take` 播放；正式外参不会被未通过验证的实验候选自动覆盖。\n\n![多模态采集与可视化上位机](docs/images/multiview-dashboard.png)\n\n![2026-12-10 ADT7880 SDK 实时采集界面](docs/images/20261210_realtime_capture.png)\n\n截图所示为当前可运行版本：Astra Pro RGB-D、ADT7880 毫米波实时点云和 Livox MID-70 同窗预览，采集状态、帧率和点数均在界面中显示。识别模型尚未并入该页面，列入下一阶段计划。\n\n完整结论见 [2026-12-02 标定与三点云融合结论](docs/20261202-calibration-conclusion.md)，复现说明见 [docs/lidar-radar-alignment.md](docs/lidar-radar-alignment.md)。\n\n### 当前状态与下一步\n\n项目已完成多传感器同步采集、时间轴记录、相机标定、LiDAR 标定、三点云统一坐标和离线融合验证，并已接入 ADT7880 SDK 实时点云接收、逐帧 NPY 落盘和实时预览。当前阶段重点是把识别模型接入采集与融合链路，并继续验证动态目标、硬件级时间同步、实时延迟和连续稳定性。\n\n---\n\n## 三、仓库结构\n\n```text\nsignal-processing-multimodal-fusion/\n├─ capture/                C# WinForms 同步采集程序（相机 / 雷达 / LiDAR / 深度 / 预览）\n│  ├─ app/                 采集上位机源码与 build.ps1\n│  ├─ docs/                采集说明、进度、固件改动、丢帧排查\n│  └─ native/LivoxBridge/  MID-70 原生桥接（C++/CMake）\n├─ matlab/                 信号处理链与外参标定 / 验证工具\n│  ├─ algorithm/           距离 FFT / CFAR / 近场 Bartlett / 聚类\n│  ├─ tools/               外参标定、候选求解、残差与板心验证\n│  └─ verify_range_fft/    距离 FFT 验证 GUI\n├─ docs/\n│  ├─ extrinsics/          雷达–相机外参标定结果与坐标投影说明\n│  ├─ experiments/2026-11-05/  室外 3–7 m 棋盘实验报告\n│  └─ images/              文档配图\n└─ README.md\ntake/\n├─ radar_adc.mat             毫米波原始 ADC\n├─ radar_frames.csv          雷达帧完整性和丢包统计\n├─ color/*.png               RGB 帧\n├─ depth/*.png               16-bit 深度帧\n├─ lidar/*.bin               LIVOXBIN_V3 原始笛卡尔记录（兼容读取 V1/V2）\n├─ lidar_frames.csv          LiDAR 批次时间与完整性统计\n├─ depth_scale.txt\n├─ manifest.csv              四路统一时间轴\n└─ meta.json                 设备、模式、内参、帧率、统计与告警\n```\n\n---\n\n## 四、快速运行\n\n### 直接下载完整运行包（推荐）\n\n不需要配置编译环境，直接下载：\n\n- [完整采集程序与驱动](https://github.com/tulip627722-byte/signal-processing-multimodal-fusion/raw/refs/heads/main/releases/Acquire-realtime-windows-x64-20261210.zip)：采集程序、相机/雷达/LiDAR 运行文件、Orbbec 驱动、CP210x 串口驱动和 VC++ x64 运行库。\n- [ADT7880 SD 启动镜像](https://github.com/tulip627722-byte/signal-processing-multimodal-fusion/raw/refs/heads/main/releases/ADT7880-SD30-R5-BOOT-20261203.zip)：ADT7880 配套 SD 启动镜像；雷达已能从 `192.168.221.2:5001` 输出点云时不需要重复刷写。\n\n解压第一个压缩包，以管理员身份运行 `install-prerequisites.ps1`，然后运行 `Acquire-realtime.exe`。完整安装、接线、网卡和防火墙设置见 [运行包安装说明](releases/INSTALL.md)，文件哈希见 [SHA-256 校验表](releases/SHA256SUMS.txt)。\n\n没有硬件时可先验证运行包：\n\n```powershell\n.\\Acquire-realtime.exe --self-test --delay 0 --duration 3 --fps 2\n```\n\n自检通过只表示软件和文件结构完整；真机验收仍需分别确认 Astra Pro、ADT7880 和 MID-70 都有真实数据。\n\n### 从源码构建\n\n采集程序（.NET Framework 4.0 / WinForms / x64，系统 `csc.exe` 构建）：\n\n```powershell\ncd E:\\leida\\radar-camera-alignment\\capture\\app\n.\\build.ps1 -OutputName Acquire-realtime.exe\n.\\bin\\Acquire-realtime.exe\n```\n\n### ADT7880 毫米波实时点云（当前正式模式）\n\n采集程序现在默认使用 ADT7880 SDK 板端实时点云，不需要 FPGA 诊断工程或 JTAG 采集器。启动前确认：\n\n- 板端 SDK/BOOT 程序已启动，雷达网口地址为 `192.168.221.2`；\n- 电脑连接雷达网口的有线网卡配置为 `192.168.221.100/24`；\n- 控制串口使用雷达 CP210x 串口（通常为 `COM3`），参数 `115200 8N1`；\n- 防火墙允许 UDP 入站端口 `5001`。\n\n程序监听 `0.0.0.0:5001`，只接收来源 `192.168.221.2` 的点云。开始采集时自动发送 `Stop D001 → Start D000`，结束时发送 `Stop D001`。每个完整点云帧会实时写入：\n\n```text\ntake/\n├─ radar/*.npy             float32 (N,6): X Y Z 强度 径向速度 分簇号\n├─ radar_pointcloud.csv    每帧索引、时间戳和点数\n├─ radar_frames.csv        帧完整性与丢帧统计\n└─ manifest.csv            与 RGB、Depth、MID-70 共用的统一时间轴\n```\n\n空闲时也可以在 GUI 中启动“毫米波实时预览”检查点云是否正常返回；预览和正式采集使用同一 UDP 接收与组帧逻辑。MATLAB `compute_take` / `compute_all` 可直接读取上述 NPY，并将三路点云统一到 ADT7880 坐标系。FPGA 诊断模式仍保留用于旧版 ADC 批量回传，不能与 SDK 实时模式同时使用。\n\n无硬件四路全链路测试：\n\n```powershell\n.\\bin\\Acquire-realtime.exe --self-test --delay 0 --duration 3 --fps 2\n```\n\nMATLAB 单组或批量处理：\n\n```matlab\ncd('E:\\leida\\radar-camera-alignment\\matlab')\nrun_compute_interactive\n```\n\nMID-70 原始记录生成 PLY 点云：\n\n```powershell\ncd E:\\leida\\radar-camera-alignment\\capture\\app\n.\\export-lidar.ps1 -TakeDirectory \"完整take目录\" -Merged\n```\n\n空间对齐继续以 ADT7880 雷达坐标 `X右 / Y前 / Z上` 为统一坐标：相机使用已有 `camera→radar` 外参，MID-70 使用 `matlab/lidar` 中的 `lidar→radar` 框架。流程见 [docs/lidar-radar-alignment.md](docs/lidar-radar-alignment.md)。\n\n更多采集格式与设备说明见 [capture/README.md](capture/README.md)，自动测试与 30 分钟压力测试结果见 [docs/multiview-validation.md](docs/multiview-validation.md)，MID-70 原生桥接见 [capture/native/LivoxBridge/README.md](capture/native/LivoxBridge/README.md)。\n\n更多分支说明见 [docs/BRANCHES.md](docs/BRANCHES.md)，历史课设资料见 [docs/legacy-course-design/README.md](docs/legacy-course-design/README.md)。\n\n在线操作手册：[三模态点云融合执行手册](https://guide.tulip.yu/docs/offline-fusion-workflow.html)\n\n无需网页部署也可直接查看 Markdown 版：[三模态点云融合操作指南](docs/offline-fusion-guide.md)\n\n---\n\n## 五、后续计划\n\n1. 接入目标识别模型，明确输入（RGB-D / 毫米波 / LiDAR）与输出类别、位置和置信度。\n2. 将识别结果接入实时采集界面，与三路点云和 RGB-D 统一时间轴显示。\n3. 接入 MID-70 真机，验证 PTPv2 / PPS 时间同步与断流恢复，并开展动态目标测试。\n4. 在识别模型接入后评估实时延迟、丢帧率 `< 1%`、P95 时延 `≤ 2` 帧周期与连续 `30 min` 稳定性。\n",
+      "gallery": [
+        {
+          "src": "/assets/github/multimodal-fusion-1.png",
+          "alt": "多源数据同步采集的多视角仪表盘",
+          "caption": "四路数据在同一个界面里同步显示，先保证看得见、对得上。"
+        },
+        {
+          "src": "/assets/github/multimodal-fusion-2.png",
+          "alt": "雷达与相机实时采集画面",
+          "caption": "实时采集界面：相机画面与雷达点云同时刷新。"
+        },
+        {
+          "src": "/assets/github/multimodal-fusion-3.png",
+          "alt": "雷达、相机与激光雷达点云融合结果",
+          "caption": "外参标定完成后，三路点云落在同一个坐标系里。"
+        }
+      ]
+    },
+    "loom": {
+      "repo": "tulip627722-byte/loom",
+      "htmlUrl": "https://github.com/tulip627722-byte/loom",
+      "description": "基于 DeepSeek Harness 改造的个人 Coding Agent 工作台：原生 Plan 审批、有界双 Agent 评审、项目记忆、调度与产出预览",
+      "defaultBranch": "main",
+      "headSha": "fab384d35ab246bf8f5217463134a50aef1ac160",
+      "pushedAt": "2026-11-14T09:16:12Z",
+      "language": "TypeScript",
+      "topics": [],
+      "technologies": [
+        "TypeScript"
+      ],
+      "readme": "# Loom\n\nLoom 是一个本地优先的 Windows 多智能体桌面工作台。它拥有自己的持久化 Agent 编排内核，不依赖任何单一模型厂商或第三方 Agent Runtime。\n\n## 当前能力\n\n- Tauri 2 + React 简洁对话式桌面界面\n- Planner、Executor、UI、Research、Reviewer 五个独立角色\n- CC Switch 模型发现，以及 OpenAI Responses / Chat 模型适配\n- Plan 审批、命令审批、SSE 实时事件和中断恢复\n- 每个写任务使用独立 Git worktree\n- SQLite WAL、FTS5 项目隔离记忆和 Markdown 备份\n- Windows Credential Manager 原生凭证接口\n- 旧 LoomData 业务数据备份与迁移工具\n\nGitHub 与飞书属于第二阶段；当前连接器包只定义边界，不会伪装成已连接。\n\n## 目录\n\n```text\nE:\\Loom\\\n  source\\       本仓库\n  data\\         SQLite、记忆和配置\n  worktrees\\    隔离执行工作树\n  artifacts\\    交付产出\n  previews\\     临时预览\n  backups\\      迁移和记忆备份\n  logs\\         运行日志\n```\n\n运行数据不进入 Git。密钥与 Token 应保存到 Windows Credential Manager。\n\n## 开发与验证\n\n要求 Node.js 24+、Windows 11 和 Git。构建桌面安装包还需要 Rust stable 与 WebView2。\n\n```powershell\ncd E:\\Loom\\source\nnpm install\nnpm run dev\nnpm run typecheck\nnpm test\nnpm run build\n```\n\n安装 Rust 后运行 `npm run desktop -- build` 构建 MSI/NSIS。\n\n开发地址：UI `127.0.0.1:1420`、Runtime `127.0.0.1:3210`、CC Switch `127.0.0.1:15721`。\n\n## 使用流程\n\n1. 保持 CC Switch 本地路由运行，或在设置中添加直连模型。\n2. 重新探测模型，为五个 Agent 角色分别绑定模型。\n3. 添加 Git 项目，选择“先计划”或“直接执行”并发送任务。\n\n建议把 SOL 类模型绑定计划角色、Luna 类模型绑定执行角色、Kimi K3 绑定界面角色。Loom 只使用实时发现或用户登记的模型 ID。\n\n## 旧数据迁移\n\n迁移会先备份旧目录，再导入项目、Markdown 记忆和业务记录；旧 Runtime 原始会话不会续跑。\n\n```powershell\nnpm --workspace @loom/runtime run migrate -- C:\\Users\\<用户名>\\LoomData\n```\n\nRuntime 重启时会把执行中的副作用步骤标记为 `interrupted`，不会自动重复执行。\n",
+      "gallery": []
+    },
+    "plant-phenotyping": {
+      "repo": "tulip627722-byte/kinect-v2-plant-reconstruction",
+      "htmlUrl": "https://github.com/tulip627722-byte/kinect-v2-plant-reconstruction",
+      "description": "Kinect V2 RGB-D plant 3D reconstruction and phenotyping pipeline",
+      "defaultBranch": "main",
+      "headSha": "b9fadaf4001c70c177aa3fbb9c3fc038045e9d76",
+      "pushedAt": "2026-11-10T08:30:44Z",
+      "language": "Python",
+      "topics": [],
+      "technologies": [
+        "Python"
+      ],
+      "readme": "# 基于 Kinect V2 的植物三维重建与表型分析\n\n本项目使用 Kinect V2 采集的 36 组多视角 RGB-D 数据，完成深度与彩色图像对齐、点云生成、花盆与植株分割、多帧配准、TSDF/Poisson 重建，以及株高、冠幅、叶面积、叶片数量和叶倾角等表型参数提取。\n\n## 处理流程\n\n1. 深度图去畸变并对齐彩色图\n2. RGB-D 数据反投影为彩色点云\n3. 使用空间范围、HSV 颜色和人工掩膜分割花盆与植株\n4. 对花盆点云进行旋转台初始位姿估计和 Point-to-Plane ICP 配准\n5. 对植物点云进行旋转叠加与 ICP 配准\n6. 使用 TSDF 融合植物点云\n7. 合并花盆与植物结果并执行全局去噪\n8. 使用 Poisson 方法生成三角网格\n9. 使用 DBSCAN 与 PCA 提取植物表型参数\n\n## 环境要求\n\n- Python 3.9 或更高版本\n- NumPy\n- OpenCV\n- Open3D\n- SciPy\n- scikit-learn\n\n安装依赖：\n\n```bash\npython -m venv .venv\n# Windows\n.venv\\Scripts\\activate\n# Linux/macOS\n# source .venv/bin/activate\n\npython -m pip install -r requirements.txt\n```\n\n## 数据目录\n\n在 `config.py` 中将 `DATA_DIR` 修改为本地数据根目录。默认期望的目录结构如下：\n\n```text\nDATA_DIR/\n├── color/             # 000.png ~ 035.png，彩色图像\n├── depth/             # 000.png ~ 035.png，16 位深度图（毫米）\n└── pipeline_output/   # 运行后自动生成的中间结果与最终结果\n```\n\n相机内参、深度范围、旋转中心、分割阈值、ICP、TSDF 和法线估计参数也统一位于 `config.py`。使用不同设备或采集方案时应重新标定这些参数。\n\n## 运行方法\n\n各步骤存在前后依赖，请在项目根目录按顺序运行：\n\n```bash\npython step1_align.py\npython step2_pointcloud.py\npython step3_segment.py\npython step4_pot.py\npython step5_plant_stack.py\npython step6_plant_icp.py\npython step7_plant_tsdf.py\npython step8_fuse.py\npython step9_poisson.py\npython step10_phenotyping.py\n```\n\n如需手工标注花盆和植物区域，可先运行：\n\n```bash\npython annotate.py\n```\n\n标注窗口快捷键：`p` 选择花盆、`l` 选择植物、`r` 重置、`c` 保存、`n` 下一帧、`q` 退出。\n\n## 主要输出\n\n所有结果写入 `DATA_DIR/pipeline_output/`，主要文件包括：\n\n- `final_pointcloud_clean.ply`：融合并清理后的彩色点云\n- `merge_model_clean.obj`：Poisson 重建网格\n- `merge_model_clean.ply`：PLY 格式重建网格\n- `phenotype.json`：株高、冠幅、叶面积、叶片数量和叶倾角结果\n- 各步骤生成的对齐图像、分割点云、配准矩阵和中间模型\n\n## 脚本说明\n\n| 文件 | 作用 |\n| --- | --- |\n| `config.py` | 路径、相机标定和算法参数 |\n| `utils.py` | 图像、点云、网格和 JSON 工具函数 |\n| `annotate.py` | 交互式花盆/植株掩膜标注 |\n| `step1_align.py` | 深度去畸变及 Depth-to-Color 对齐 |\n| `step2_pointcloud.py` | 单帧彩色点云生成 |\n| `step3_segment.py` | 花盆与植物分割 |\n| `step4_pot.py` | 花盆多帧配准 |\n| `step5_plant_stack.py` | 植物旋转叠加基线 |\n| `step6_plant_icp.py` | 植物 ICP 精配准 |\n| `step7_plant_tsdf.py` | 植物 TSDF 融合 |\n| `step8_fuse.py` | 花盆与植物融合及清理 |\n| `step9_poisson.py` | Poisson 曲面重建 |\n| `step10_phenotyping.py` | 表型参数提取 |\n\n## 说明\n\n- 原始 RGB-D 数据体积较大，未包含在当前代码包中。\n- 部分步骤会打开 Open3D 或 OpenCV 可视化窗口，需要图形桌面环境。\n- `花瓶3d.docx` 为项目实验报告，包含实验原理、处理过程、结果与误差分析。\n- 项目用于课程学习与实验复现。\n",
+      "gallery": []
+    },
+    "ros2-rover": {
+      "repo": "tulip627722-byte/ros2-smart-rover-navigation",
+      "htmlUrl": "https://github.com/tulip627722-byte/ros2-smart-rover-navigation",
+      "description": "ROS 2 Humble smart rover SLAM mapping and Nav2 navigation in Gazebo",
+      "defaultBranch": "main",
+      "headSha": "3fa30fa03f8ea8a50df0bea081f849b1da67db55",
+      "pushedAt": "2026-11-10T08:30:35Z",
+      "language": "Python",
+      "topics": [],
+      "technologies": [
+        "Python"
+      ],
+      "readme": "# ROS 2 智能小车建图与导航\n\n本项目基于 ROS 2 Humble，在 Gazebo 中完成差速轮式机器人的建模、激光雷达仿真、SLAM 建图和 Nav2 自主导航。机器人可在 8 m × 5 m 的障碍物场景中建立栅格地图，并根据 RViz 中设置的目标点规划路径、避障并到达出口。\n\n## 功能\n\n- 使用 Xacro/URDF 描述差速轮式机器人和激光雷达\n- 使用 Gazebo 搭建仿真场景并发布里程计与 `/scan`\n- 使用 `slam_toolbox` 完成二维建图\n- 使用 Nav2、AMCL、NavFn 和 DWB 完成定位、规划与控制\n- 提供建图、导航、模型显示和地图保存脚本\n- 附带课程报告、提交材料与演示视频\n\n## 环境要求\n\n- Ubuntu 22.04\n- ROS 2 Humble\n- Gazebo 11 / `gazebo_ros_pkgs`\n- Nav2\n- `slam_toolbox`\n- `teleop_twist_keyboard`\n- `xacro`\n- `joint_state_publisher_gui`\n\n可通过以下命令安装主要依赖：\n\n```bash\nsudo apt update\nsudo apt install \\\n  ros-humble-gazebo-ros-pkgs \\\n  ros-humble-navigation2 \\\n  ros-humble-nav2-bringup \\\n  ros-humble-slam-toolbox \\\n  ros-humble-teleop-twist-keyboard \\\n  ros-humble-xacro \\\n  ros-humble-joint-state-publisher-gui\n```\n\n## 项目结构\n\n```text\n.\n├── src/\n│   ├── robot_description/   # 机器人模型、RViz 配置\n│   ├── gazebo_scene/        # Gazebo 世界、建图与导航入口\n│   ├── slam_bringup/        # SLAM 参数和地图保存脚本\n│   └── nav_bringup/         # Nav2 参数、启动文件和地图\n├── submit/                  # 作业提交版配置与启动文件\n├── 课程报告.pdf\n└── 余佳欣_222024320250052_作业录屏.mp4\n```\n\n`build/`、`install/` 和 `log/` 为本地构建产物，不纳入版本控制。\n\n## 编译\n\n```bash\nsource /opt/ros/humble/setup.bash\ncolcon build --symlink-install\nsource install/setup.bash\n```\n\n## 使用方法\n\n### 查看机器人模型\n\n```bash\nros2 launch robot_description display.launch.py\n```\n\n### SLAM 建图\n\n终端 1：\n\n```bash\nros2 launch gazebo_scene mapping.launch.py\n```\n\n终端 2：\n\n```bash\nsource /opt/ros/humble/setup.bash\nsource install/setup.bash\nros2 run teleop_twist_keyboard teleop_twist_keyboard\n```\n\n完成建图后保存地图：\n\n```bash\npython3 src/slam_bringup/scripts/save_map.py src/nav_bringup/maps/map\n```\n\n### 自主导航\n\n```bash\nros2 launch gazebo_scene navigation.launch.py \\\n  map:=\"$(pwd)/src/nav_bringup/maps/map.yaml\"\n```\n\n在 RViz 中先使用 **2D Pose Estimate** 设置初始位姿，再使用 **2D Nav Goal** 设置目标点。\n\n## 主要参数\n\n| 项目 | 配置 |\n| --- | --- |\n| 场地尺寸 | 8 m × 5 m |\n| 地图分辨率 | 0.05 m/pixel |\n| 机器人半径 | 0.25 m |\n| 最大线速度 | 0.5 m/s |\n| 最大角速度 | 1.0 rad/s |\n| 全局规划器 | NavFn |\n| 局部控制器 | DWB |\n\n## 注意事项\n\n- 每次打开新终端后都需要 source ROS 2 和当前工作空间。\n- AMCL 初始定位不准确时，请在 RViz 中重新设置初始位姿。\n- 演示视频使用 Git LFS 管理，克隆后如未自动下载，请运行 `git lfs pull`。\n- 项目用于课程学习与实验复现。\n",
+      "gallery": []
+    },
+    "xunyi": {
+      "repo": "tulip627722-byte/anker-hanker",
+      "htmlUrl": "https://github.com/tulip627722-byte/anker-hanker",
+      "description": "xunyi-memory-bead",
+      "defaultBranch": "main",
+      "headSha": "472df6b65dd7904d1f6ea5044e0d7c0049a5ea49",
+      "pushedAt": "2026-09-24T07:41:18Z",
+      "language": "HTML",
+      "topics": [],
+      "technologies": [
+        "HTML"
+      ],
+      "readme": "# 寻忆｜一颗珠珠，接住突然想起的话\n\n寻忆是一款面向老人及其家庭的声音记忆产品。老人通过手机挂绳上的声音记忆珠完成低门槛录音；回到手机后，App 将零散原声整理为可回听、可补充、可传承的家庭故事。\n\n> 真声是主角，AI 负责整理；自动沉淀不等于自动分享。\n\n![寻忆 Demo 暖色首屏](./assets/demo-cover.png)\n\n## 在线体验\n\n本仓库为无需构建的静态交互原型。部署 GitHub Pages 后，可直接从仓库首页进入 Demo。\n\n本地预览：\n\n```bash\npython3 -m http.server 4173\n```\n\n然后访问：\n\n```text\nhttp://127.0.0.1:4173/寻忆-demo/\n```\n\n## 预赛材料\n\n- [飞书导入推荐版（Markdown）](./%E5%AF%BB%E5%BF%86-%E9%A2%84%E8%B5%9B%E6%9D%90%E6%96%99.md)\n- [备用 Word 版](./%E5%AF%BB%E5%BF%86%EF%BD%9CAnker%E9%BB%91%E5%AE%A2%E6%9D%BE%E9%A2%84%E8%B5%9B%E6%9D%90%E6%96%99%EF%BD%9C%E9%A3%9E%E4%B9%A6%E5%AF%BC%E5%85%A5%E7%89%88.docx)\n\n推荐在飞书文档中选择「新建 → 导入 → Markdown」导入，标题、表格、引用和图片层级更易继续编辑。\n\n## 核心体验\n\n### 1. 珠珠带回一段声音\n\n录音由硬件珠珠的实体按键触发。App 不直接收音，只呈现珠珠连接状态、回传的原声和地点线索。\n\n### 2. 新声音自动找回旧故事\n\n用户点击“让 AI 找回与它有关的记忆”后，系统依次展示地点、人物、主题和候选记忆的匹配过程。新原声不是生成一份孤立摘要，而是让旧故事从 1 段原声生长为 2 段。\n\n### 3. 回到真实原声\n\n故事页支持播放原声、查看整理后的叙事，以及展开“这段故事从哪里来”，追溯每条信息对应的讲述来源。\n\n### 4. 家人一起听\n\n共忆模式先让家人听老人说完；谈话停顿后，系统才递出一条可忽略、可切换的开放式追问。\n\n### 5. 声音走过的地方\n\n足迹页以地点作为记忆线索，连接同一地点发生过的多段故事。地点能力可以关闭，不保存完整行动轨迹。\n\n## Demo 路径\n\n```text\n珠珠完成录音\n    ↓\nApp 收到一段新声音\n    ↓\n地点、人物与旧片段逐步浮现\n    ↓\n进入故事页回听原声与查看来源\n    ↓\n家人进入“一起听”，继续讲述\n```\n\n建议体验顺序：\n\n1. 点击“让 AI 找回与它有关的记忆”。\n2. 观察真声、地点、人物与候选记忆的匹配动效。\n3. 在“记忆 v2”查看原声从 1 段生长为 2 段。\n4. 点击“查看记忆如何长出来”，播放原声并检查来源证据。\n5. 进入“家庭共忆”，看 AI 如何先等她说完，再递一句非诱导问题。\n6. 在“足迹”中切换旧电影院与老院子。\n7. 点击右上角头像查看珠珠状态与隐私偏好。\n\n## 产品边界\n\n- 寻忆不是记忆测试、医疗诊断或治疗设备。\n- 原声始终保留，AI 摘要不能覆盖原始表达。\n- 自动沉淀仅发生在个人记忆空间；家庭分享需要用户主动选择。\n- 对无法确认的年份、人物关系或事实，产品明确显示“不确定”，不让 AI 猜测。\n- 用户可以关闭地点线索、撤回家庭分享，或彻底删除原声及衍生内容。\n\n## 项目结构\n\n```text\n.\n├── index.html                 # GitHub Pages 入口\n├── README.md                  # 项目说明\n├── assets/\n│   ├── xunyi-bean-product.png\n│   └── xunyi-bean-exploded.png\n├── 寻忆-demo/\n│   ├── index.html             # 交互原型\n│   ├── styles.css\n│   └── app.js\n├── 寻忆-预赛材料.md            # 可编辑文本版\n└── 寻忆｜Anker黑客松预赛材料｜飞书导入版.docx\n```\n\n## 技术说明\n\n- 原生 HTML、CSS、JavaScript，无构建依赖。\n- Demo 不只播放预设页面：前端会用人物、地点、主题和关键词计算候选记忆得分，再把匹配结果写入本地长期状态。\n- `localStorage` 保存“是否已沉淀、匹配记忆、原声数量”，刷新后仍可回放。\n- 当前规则引擎是产品逻辑演示，不代表已接入量产硬件、ASR 或线上大模型。\n- 页面采用移动端优先设计，桌面端以手机画布形式展示。\n\n## 设计依据\n\n- 《安克录音豆｜产品定义与功能全景》\n- 《Anker 首届黑客松挑战赛 · 预赛材料》\n- soundcore Work 的可穿戴录音产品形态\n\n## 当前状态\n\n这是黑客松预赛交互原型，重点验证：\n\n- 硬件录音与 App 整理的职责边界是否清晰。\n- AI 的介入是否自然、不打断老人讲述。\n- 家人是否愿意围绕真实原声继续听、继续问。\n- 自动长期记忆与用户控制能否同时成立。\n",
+      "gallery": [
+        {
+          "src": "/assets/github/xunyi-1.png",
+          "alt": "寻忆 Demo 的暖色首屏",
+          "caption": "静态交互原型：从珠珠回传原声，到把旧故事接回来。"
+        }
+      ]
+    },
+    "garden-sunlight": {
+      "repo": "tulip627722-byte/-",
+      "htmlUrl": "https://github.com/tulip627722-byte/-",
+      "description": "一个园林专业的小工具",
+      "defaultBranch": "main",
+      "headSha": "0e2f9d85a5f3e6de2720e7eab36a68147c70b21c",
+      "pushedAt": "2026-09-22T11:11:59Z",
+      "language": "HTML",
+      "topics": [],
+      "technologies": [
+        "HTML"
+      ],
+      "readme": "",
+      "gallery": []
+    },
+    "inverted-pendulum": {
+      "repo": "tulip627722-byte/Inverted-pendulum",
+      "htmlUrl": "https://github.com/tulip627722-byte/Inverted-pendulum",
+      "description": "A four-wheel motor control project based on STM32F103RCT6, targeting self-balancing inverted pendulum control. Currently at the PI velocity closed-loop + LCD debugging stage.",
+      "defaultBranch": "master",
+      "headSha": "bd21565475e604276dafb5139f41b47d69d9077f",
+      "pushedAt": "2026-06-17T13:51:13Z",
+      "language": "",
+      "topics": [],
+      "technologies": [],
+      "readme": "# Inverted Pendulum Cart Project — D24A (Hall Encoder)\n\n[![Platform](https://img.shields.io/badge/platform-STM32F103RCT6-blue)](https://www.st.com/en/microcontrollers-microprocessors/stm32f103rc.html)\n[![Library](https://img.shields.io/badge/library-STDPeriph%20V3.5.0-green)](https://www.st.com/en/embedded-software/stm32-standard-peripheral-libraries.html)\n[![IDE](https://img.shields.io/badge/IDE-Keil%20MDK-orange)](https://www.keil.com/product/)\n[![Language](https://img.shields.io/badge/language-C-lightgrey)]()\n\nA cart inverted pendulum project based on STM32F103RCT6, the WHEELTEC D24A four-wheel chassis, and the WDD35D4 angular displacement sensor.\n\nThe current project already includes:\n\n- WDD35D4 angle sampling and angle conversion\n- KEY2 zero calibration and balance start\n- KEY3 manual stop\n- TIM1 `2 ms` interrupt-driven balance loop\n- shared four-wheel PWM output for forward/backward motion\n- encoder-based speed and position feedback\n- LCD local debug display\n- serial debug output for angle, angular rate, speed, position and bias\n\nThis project does not currently implement auto swing-up. The pendulum is manually placed near upright, then the controller attempts to keep it from falling using only forward and backward cart motion.\n\n> 📖 [中文文档 (Chinese README)](./README_CN.md)\n\n---\n\n## System Overview\n\nThe controller follows an engineering-oriented strategy:\n\n1. angle feedback as the primary balancing term\n2. angular-rate feedback to react to falling tendency\n3. speed feedback as damping\n4. position feedback to reduce long-term drift\n5. nonlinear helpers such as minimum output, rescue boost and drift pull-back\n6. automatic stop when the pendulum angle exceeds the safety threshold\n\n## Hardware\n\n| Component | Detail |\n|-----------|--------|\n| MCU | STM32F103RCT6 (High Density, 256KB Flash, 48KB RAM) |\n| Chassis | WHEELTEC D24A 4-wheel with hall encoder motors |\n| Angle Sensor | WDD35D4 angular displacement sensor |\n| Display | 1.44\" 128×128 SPI color LCD |\n| IDE | Keil MDK (project file: `USER/Tb6612demo.uvprojx`) |\n| Library | STM32F10x Standard Peripheral Library V3.5.0 |\n\n---\n\n## Pin Map\n\n### PWM Output (TIM5, 10kHz)\n\n| Motor | PWM Pin |\n|-------|---------|\n| A | PA0 (TIM5_CH1) |\n| B | PA1 (TIM5_CH2) |\n| C | PA2 (TIM5_CH3) |\n| D | PA3 (TIM5_CH4) |\n\n### Motor Direction\n\n| Motor | IN1 | IN2 |\n|-------|-----|-----|\n| A | PC13 | PC14 |\n| B | PB13 | PB12 |\n| C | PB0 | PB1 |\n| D | PC1 | PC2 |\n\n### Encoder Inputs\n\n| Motor | Phase A | Phase B | Mode |\n|-------|---------|---------|------|\n| A | PC6 | PC7 | TIM8 hardware quadrature |\n| B | PA15 | PB3 | TIM2 hardware quadrature (full remap) |\n| C | PA7 | PA6 | TIM3 hardware quadrature |\n| D | PA8 | PA4 | Software decode, TIM6 ISR @ 50kHz |\n\n### Other Peripherals\n\n| Function | Pin |\n|----------|-----|\n| Battery ADC | PA5 (ADC1_CH5) |\n| Angle Sensor | PC4 (ADC1_CH14) |\n| USART Debug | PA9 (TX), PA10 (RX) @ 115200 |\n| LCD SPI | PB4~PB9 |\n| Standby | Tied to 3.3V |\n\n---\n\n## Project Structure\n\n```\nD24Ademo/\n├── CORE/                     CMSIS core + startup\n├── HAREWER/                  Hardware drivers\n│   ├── ADC/                  Battery voltage sampling\n│   ├── ENCODER/              Encoder (3× hardware + 1× software)\n│   ├── GPIO/                 Motor direction pins\n│   ├── LCD/                  1.44\" LCD driver\n│   ├── BALANCE/              Balance controller\n│   ├── MOTO/                 Motor direction control\n│   └── PWM/                  TIM5 4-channel PWM\n├── STM32F10x_FWLIB/          STM32F10x StdPeriph Library V3.5.0\n├── SYSTEM/                   System layer (delay, sys, usart)\n├── USER/                     Application code\n│   ├── main.c                Main program\n│   └── Tb6612demo.uvprojx    Keil project file\n├── OBJ/                      Linker script\n├── CONTRIBUTING.md           Team workflow guide (Chinese)\n├── DEVLOG.md                 Development log (Chinese)\n├── 控制工程原理课程设计报告.md  Course design report (Chinese)\n├── 引脚汇总.md                Pin reference table (Chinese)\n└── README_CN.md              Chinese README\n```\n\n---\n\n## Current Status\n\n### ✅ Done\n- 72MHz system clock\n- 4-channel PWM @ 10kHz\n- 4× encoder reading (3 hardware + 1 software)\n- WDD35D4 angle sampling and angle conversion\n- KEY2 zero calibration and balance start\n- KEY3 manual stop\n- TIM1-based `2 ms` interrupt control loop\n- angle + angular-rate + speed + position combined control\n- rescue boost, drift pull-back and minimum-output compensation\n- 1.44\" LCD real-time debug display\n- USART debug output @ 115200bps\n- Battery voltage monitoring\n- Git + GitHub with branch protection & PR workflow\n\n### ❌ TODO\n- more robust small-angle recentering\n- cleaner model-based tuning\n- optional filtering / state estimation\n- Steering control\n- Auto swing-up (not required in the current project scope)\n\n---\n\n## Runtime Logic\n\n1. Power on and initialize LCD, keys, ADC, PWM, encoders and TIM1.\n2. Manually hold the pendulum near the upright position.\n3. Press `KEY2` to capture the current angle as zero and start balancing.\n4. Every `2 ms`, TIM1 interrupt performs:\n   - angle sensor sampling\n   - encoder reading\n   - angle / angular-rate / speed / position update\n   - balance controller execution\n   - four-wheel PWM update\n5. The main loop handles keys, serial commands and display refresh.\n6. Press `KEY3` or exceed the safety angle to stop output.\n\n---\n\n## Getting Started\n\n### Prerequisites\n- Keil MDK 5 (ARM Compiler 5)\n- ST-Link or J-Link debugger\n\n### Build & Flash\n1. Open `USER/Tb6612demo.uvprojx` in Keil MDK\n2. Click **Build** (F7)\n3. Click **Download** (F8)\n\n> Note:\n> the project has been adjusted to disable JTAG while keeping SWD available.\n> If an old firmware image still blocks normal access, use `Connect under reset` or hold reset while downloading.\n\n### Quick Test Flow\n\n1. Make sure `BOOT0` is tied to GND for normal Flash boot.\n2. Confirm the LCD enters the debug page after power-on.\n3. Hold the pendulum close to upright.\n4. Press `KEY2` to zero and start balance.\n5. Apply a small disturbance and observe whether the cart reacts forward/backward.\n6. Press `KEY3` to stop if needed.\n\n### Serial Debug Fields\n\nUART baud rate is `115200`. The main debug fields are:\n\n- `Ang`: current angle\n- `Rate`: estimated angular rate\n- `SF`: filtered speed\n- `Pos`: integrated position term\n- `Bias`: angle bias\n- `PWM`: control output\n\nThese fields are important when analyzing oscillation, one-side drift, or insufficient rescue behavior.\n\n### Serial Commands\n\n- `z` / `Z`: zero and start balance\n- `s` / `S`: stop balance output\n\n---\n\n## Document Index\n\n- [Development Log](./DEVLOG.md)\n- [Course Design Report](./控制工程原理课程设计报告.md)\n- [Pin Summary](./引脚汇总.md)\n- [Contribution Guide](./CONTRIBUTING.md)\n\n---\n\n## Collaboration\n\nSee [CONTRIBUTING.md](./CONTRIBUTING.md) for the full Git workflow (Chinese).\n\nQuick start:\n```bash\ngit clone https://github.com/WuWingKit/Inverted-pendulum.git\ngit checkout -b feature/your-feature\n# ... write code ...\ngit add -A && git commit -m \"what you did\"\ngit push -u origin feature/your-feature\n# → Open GitHub → Create Pull Request → Review → Merge\n```\n\n---\n\n## Team\n\n- **WuWingKit** — project owner\n- **tulip627722** — motor control, PID tuning, encoder driver\n- **hzx** — hardware pin mapping & documentation\n- **Lisa-TTT** — gyroscope / angular velocity sensor development\n- **zzz-rh** — gyroscope / angular velocity sensor development\n",
+      "gallery": []
+    },
+    "rfid-wallet": {
+      "repo": "tulip627722-byte/rfid-wallet",
+      "htmlUrl": "https://github.com/tulip627722-byte/rfid-wallet",
+      "description": "RFID e-wallet system based on STM32F103RC + YMC1501 S50 Mifare reader. Supports wallet initialization, top-up,   deduction, and balance inquiry with a 128x128 LCD UI.基于 STM32F103RC + YMC1501 的 RFID 电子钱包系统，支持 Mifare S50 卡的初始化、充值、扣款和余额查询，带 128x128 LCD   交互界面。",
+      "defaultBranch": "main",
+      "headSha": "97f2373a4165f62ae923421bd8e522e2a7ac331e",
+      "pushedAt": "2026-05-07T02:25:26Z",
+      "language": "",
+      "topics": [],
+      "technologies": [],
+      "readme": "# RFID Wallet - STM32F103 + YMC1501 S50\n\n基于 STM32F103RC 和 YMC1501 高频读写器的 RFID 电子钱包系统，支持 Mifare S50 卡的余额初始化、充值、扣款和查询操作。\n\n## 硬件平台\n\n- **MCU**: STM32F103RC (Cortex-M3, 256KB Flash, 48KB RAM)\n- **RFID 读写器**: YMC1501 S50 Mifare 高频读写器 (USART2, 9600bps)\n- **显示屏**: 128x128 SPI LCD\n- **输入**: 3 个按键 (KEY1/KEY2/KEY3)\n- **指示灯**: LED (PA8)\n\n## 接线说明\n\n| 模块 | 引脚 |\n|------|------|\n| YMC1501 TX | PA3 (USART2 RX) |\n| YMC1501 RX | PA2 (USART2 TX) |\n| LCD SPI | PB4 ~ PB9 |\n| LED | PA8 |\n| KEY1 (WKUP) | PA0 (高电平有效) |\n| KEY2 | PC8 (低电平有效) |\n| KEY3 | PC9 (低电平有效) |\n\n## 功能说明\n\n| 按键 | 功能 |\n|------|------|\n| KEY1 | 初始化钱包 (刷卡写入余额=0) |\n| KEY2 | 增值/减值 (选择方向 -> 选择金额 -> 刷卡) |\n| KEY3 | 查询余额 (刷卡显示当前余额) |\n\n支持的金额档位: 10 / 20 / 50 / 100 元\n\n## 工程结构\n\n```\nrfid/\n├── CORE/                  # ARM Cortex-M3 内核文件及启动文件\n├── HARDWARE/\n│   ├── LCD/               # LCD 显示驱动 (128x128 SPI)\n│   ├── LED/               # LED 驱动\n│   └── rfid/              # YMC1501 RFID 读写器驱动\n├── STM32F10x_FWLib/       # STM32 标准外设库\n├── SYSTEM/\n│   ├── delay/             # 延时函数\n│   ├── sys/               # 系统配置\n│   └── usart/             # 串口驱动\n└── USER/\n    ├── main.c             # 主程序 (状态机)\n    ├── ui.c / ui.h        # LCD UI 界面\n    ├── key.c / key.h      # 按键驱动\n    └── RFID_Wallet.uvprojx  # Keil uVision 工程文件\n```\n\n## 开发环境\n\n- Keil MDK-ARM V5\n- STM32F1xx 标准外设库\n\n## 编译方法\n\n1. 用 Keil uVision 打开 `USER/RFID_Wallet.uvprojx`\n2. 编译工程 (F7)\n3. 下载到目标板 (F8)\n\n## License\n\nMIT\n",
+      "gallery": []
+    },
+    "moisture-meter": {
+      "repo": "tulip627722-byte/-stm32-moisture-meter-modbus",
+      "htmlUrl": "https://github.com/tulip627722-byte/-stm32-moisture-meter-modbus",
+      "description": "STM32F103RC moisture meter Modbus RTU slave simulation via NT1-B serial-to-Ethernet module",
+      "defaultBranch": "main",
+      "headSha": "28237057bc3701e48cec9ce4f857ffe0325703bd",
+      "pushedAt": "2026-04-29T10:58:45Z",
+      "language": "",
+      "topics": [],
+      "technologies": [],
+      "readme": "# Moisture Meter Modbus Slave (STM32F103RC)\n\nA complete embedded system project that simulates a **soil moisture meter Modbus RTU slave** using STM32F103RC, communicating with a host PC over Ethernet via an NT1-B serial-to-Ethernet module.\n\n## System Architecture\n\n```\nMThings / Modbus Poll (PC, Modbus Master)\n    ↕ TCP/IP (Ethernet)\nRouter (192.168.0.1)\n    ↕ Ethernet\nNT1-B Serial-to-Ethernet Module (TCP Server, IP: 192.168.0.10:502)\n    ↕ UART Serial (9600bps, 8N1)\nSTM32F103RC (Modbus Slave, Address 0x01)\n```\n\n## Features\n\n- **Modbus RTU Slave** — Supports Function Code 03 (Read Registers) and 06 (Write Single Register)\n- **Dynamic Sensor Simulation** — Moisture and temperature values update every second with realistic random walk\n- **Dual Serial Ports** — USART2 for Modbus communication, USART1 for real-time debug output (printf)\n- **NT1-B Transparent Forwarding** — STM32 processes only serial RTU frames, no TCP/IP stack needed\n- **Read-Only Protection** — Moisture and temperature registers reject write operations\n\n## Register Map\n\n| Address | Name | Type | Initial | Description |\n|---------|------|------|---------|-------------|\n| 0x0000 | Address Setting | R/W | 1 | Slave address |\n| 0x0001 | Moisture Parameter | R/W | 0 | Parameter setting |\n| 0x0010 | Stone Type | R/W | 1 | 1=coarse sand, 2=fine sand... |\n| 0x0011 | Moisture Value | Read-only | 128 | ×10, range 50~200 (5.0%~20.0%) |\n| 0x0012 | Temperature | Read-only | 253 | ×10, range 150~350 (15.0℃~35.0℃) |\n\n## Project Structure\n\n```\nMoisture meter/\n├── CORE/                    # ARM CMSIS core + startup\n│   ├── core_cm3.c/h\n│   └── startup_stm32f10x_hd.s\n├── STM32F10x_FWLib/         # ST Standard Peripheral Library\n│   ├── inc/                 (22 headers)\n│   └── src/                 (22 sources)\n├── SYSTEM/                  # System utilities (Alientek framework)\n│   ├── delay/               delay_init, delay_ms, delay_us\n│   ├── sys/                 Bit-band operations, system config\n│   └── usart/               USART1 init + printf redirect\n├── USER/\n│   ├── main.c               # ★ Main: Modbus slave logic + sensor simulation\n│   ├── stm32f10x_it.c/h     # Interrupt handlers\n│   ├── stm32f10x_conf.h     # Peripheral configuration\n│   ├── system_stm32f10x.c/h # System clock init\n│   └── Moisture_Meter.uvprojx # Keil5 project file\n└── OBJ/                     # Build output (Moisture_Meter.hex)\n```\n\n## Hardware Requirements\n\n| Device | Model | Purpose |\n|--------|-------|---------|\n| MCU | STM32F103RC | Modbus slave controller |\n| Serial-Ethernet Module | EBYTE NT1-B | Transparent UART↔TCP forwarding |\n| Router | Any | LAN for NT1-B and PC |\n| TTL-USB | CH340/CP2102 | Debug output (USART1, 115200bps) |\n| Programmer | ST-Link V2 | Flash/debug |\n\n## Wiring\n\n**STM32 ↔ NT1-B (Modbus, USART2):**\n```\nPA2 (TX)  →  RXD\nPA3 (RX)  ←  TXD\nGND       →  GND\n3.3V      →  VCC\n```\n\n**STM32 ↔ TTL-USB (Debug, USART1):**\n```\nPA9 (TX)  →  RXD\nGND       →  GND\n```\n\n**NT1-B ↔ Router ↔ PC:**\n```\nNT1-B LAN port ──ethernet──→ Router ──ethernet──→ PC\n```\n\n## NT1-B Configuration\n\nConfigure via EBYTE Network Configuration Tool or web interface:\n\n| Parameter | Value |\n|-----------|-------|\n| Work Mode | TCP Server |\n| Local IP | 192.168.0.10 |\n| Local Port | 502 |\n| Baud Rate | 9600 |\n| Data Bits / Stop Bits / Parity | 8 / 1 / None |\n\n## Building\n\n1. Open `USER/Moisture_Meter.uvprojx` in Keil MDK-ARM V5\n2. Ensure compiler defines: `STM32F10X_HD,USE_STDPERIPH_DRIVER`\n3. Build (F7) → output hex to `OBJ/Moisture_Meter.hex`\n4. Flash via ST-Link\n\n## Debug Output\n\nConnect TTL-USB to USART1 (PA9, 115200bps):\n\n```\n=== Moisture Meter Modbus Slave ===\nSlave Addr: 0x01\nUSART2: 9600 bps (Modbus)\nUSART1: 115200 bps (Debug)\nWaiting for Modbus requests...\n\n[SENSOR] Moisture=12.8%  Temp=25.3C\n[RX] 8 bytes: 01 03 00 11 00 01 D5 CA\nFC03: read reg 0x0011, count 1\n[TX] 7 bytes: 01 03 02 00 80 B9 FC\n[SENSOR] Moisture=13.1%  Temp=25.2C\n```\n\n## MThings / Modbus Poll Setup\n\n**⚠️ Important:** Select **\"Modbus RTU over TCP\"** (NOT \"Modbus TCP\").\n\n| Parameter | Value |\n|-----------|-------|\n| Protocol | Modbus RTU over TCP |\n| IP Address | 192.168.0.10 |\n| Port | 502 |\n| Slave Address | 1 |\n\n**Why not Modbus TCP?** The NT1-B is in transparent forwarding mode. Modbus TCP frames have a 7-byte MBAP header instead of the slave address as the first byte, so the STM32 address check fails.\n\n## Modbus RTU vs TCP over NT1-B\n\n```\nModbus RTU (works):     [Addr][FC][Data][CRC]\nModbus TCP (fails):     [MBAP:7B][UnitID][FC][Data]   ← first byte = 0x00, not 0x01\nRTU over TCP (works):   [Addr][FC][Data][CRC]          ← same as RTU, over TCP\n```\n\n## CRC16-Modbus\n\nGenerator polynomial: `0x8005` (reversed: `0xA001`). Initial value: `0xFFFF`. Low byte sent first.\n\n## License\n\nMIT License — see [LICENSE](LICENSE) for details.\n",
+      "gallery": []
+    }
+  }
+}

@@ -618,6 +618,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .project-gallery img { display: block; width: 100%; height: 300px; object-fit: cover; }
 .project-gallery figure:first-child img { object-position: center 58%; }
 .project-gallery figcaption { padding: 10px 11px 12px; color: var(--ink-soft); font-size: 11px; line-height: 1.6; }
+.project-readme-section { margin: 22px 0; padding: 20px; border: 1px solid var(--ink); background: #fffdf7; }
+.project-readme-section > header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 12px; }
+.project-readme-section > header > div > span { color: var(--red); font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+.project-readme-section h2 { display: flex; align-items: center; gap: 9px; margin: 5px 0 0; color: var(--black); font-family: "Pixelify Sans", "ZCOOL QingKe HuangYou", "PingFang SC", monospace; font-size: 25px; }
+.project-readme-section > header p { max-width: 260px; margin: 0; color: var(--ink-soft); font-size: 11px; line-height: 1.6; text-align: right; }
+.project-readme-body { max-height: 420px; overflow: auto; padding: 4px 16px 16px; border-top: 1px dashed var(--line); }
+.project-readme-body .markdown-body { max-width: none; padding: 10px 0 0; }
 
 .project-detail-section {
   padding: 16px;

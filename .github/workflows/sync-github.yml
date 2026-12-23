@@ -1,0 +1,51 @@
+name: 同步 GitHub 项目
+
+on:
+  schedule:
+    # 每两个月 1 号 02:00 UTC（北京时间 10:00）自动同步
+    # 想改成每月一次：把下面这行换成 "0 2 1 * *"
+    - cron: "0 2 1 */2 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-github
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 拉取 GitHub 项目最新信息
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run sync:github
+
+      - name: 构建校验
+        run: npm run build
+
+      - name: 提交变化
+        run: |
+          git add -A src/content/github-sync.json public/assets
+          if git diff --cached --quiet; then
+            echo "本次同步没有内容变化，跳过提交"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: 同步 GitHub 项目内容"
+          git push

@@ -5,8 +5,8 @@
     "english_name": "Tulip Yu",
     "headline": "AI Product · Hardware · Builder",
     "tagline": "会拆机器，也会拆模型；更喜欢把它们做成东西。",
-    "short_intro": "智能制造背景，正在往 AI 产品走。\n学过硬件和嵌入式，做过 AI 多模态产品，也在做 Agent。\n喜欢研究新技术，也喜欢把一个有意思的想法直接做出来。\n不太想被某一个岗位或技术标签定义。",
-    "long_intro": "我是智能制造专业学生，也是一个一直在往外探索的人。\n\n最开始接触的是硬件、嵌入式和智能制造。\n后来慢慢走到软件、AI、多模态产品，再到 Agent。\n\n我好像一直没有特别明确地决定自己“应该是什么”。\n比起沿着一条固定路线走到底，我更喜欢遇到一个觉得有意思的问题，\n然后把它拆开、研究、做出来。\n\n所以我可能会研究硬件，也可能研究大模型；\n会做 AI 产品，也会拆 Agent；\n会参加黑客松，也会去创业；\n会写 PRD，也会自己做 Prototype。\n\n我喜欢技术，但最终更喜欢的是“把东西做出来”。",
+    "short_intro": "智能制造背景，正在往 AI 产品走。\n学过硬件和嵌入式，做过 AI 多模态产品，也在做 Agent。\n最近又把硬件和传感器捡了回来：做毫米波雷达、相机和激光雷达的实时融合。\n喜欢研究新技术，也喜欢把一个有意思的想法直接做出来。\n不太想被某一个岗位或技术标签定义。",
+    "long_intro": "我是智能制造专业学生，也是一个一直在往外探索的人。\n\n最开始接触的是硬件、嵌入式和智能制造。\n后来慢慢走到软件、AI、多模态产品，再到 Agent。\n\n最近我又把硬件那一侧接了回来：\n从 STM32 课设，到 Kinect 植物三维重建，再到毫米波雷达、相机和激光雷达的融合。\n\n我好像一直没有特别明确地决定自己“应该是什么”。\n比起沿着一条固定路线走到底，我更喜欢遇到一个觉得有意思的问题，\n然后把它拆开、研究、做出来。\n\n所以我可能会研究硬件，也可能研究大模型；\n会做 AI 产品，也会拆 Agent；\n会参加黑客松，也会去创业；\n会写 PRD，也会自己做 Prototype。\n\n我喜欢技术，但最终更喜欢的是“把东西做出来”。",
     "location": "",
     "education": {
       "school": "西南大学",
@@ -296,6 +296,132 @@
       ],
       "github": "https://github.com/tulip627722-byte",
       "visibility": "public"
+    },
+    {
+      "id": "multimodal-fusion",
+      "name": "多模态感知实时融合系统",
+      "type": "Hardware / Sensor Fusion",
+      "period": "2026.10 - 2026.12",
+      "status": "completed",
+      "one_liner": "把毫米波雷达、相机和激光雷达接进同一条时间轴，先对齐，再融合。",
+      "background": "单靠一种传感器都有盲区：相机怕逆光，雷达有噪点，激光雷达贵且重。\n想把它们放在同一台设备上，问题就变成了同步、标定和误差验证。",
+      "key_design": [
+        "四路数据同步采集，先保证时间戳对得上",
+        "相机–雷达外参标定，板心误差 0.473 m → 0.150 m",
+        "LiDAR–雷达配准，误差中位数 241 mm → 62 mm",
+        "五组实验平均三维误差 0.359 m → 0.102 m",
+        "连续 30 min 采集与融合稳定性测试"
+      ],
+      "evidence": [
+        "外参误差 0.473 m → 0.150 m",
+        "平均三维误差 0.359 m → 0.102 m",
+        "LiDAR 中位数 241 mm → 62 mm",
+        "C# 四路采集 + MATLAB 处理链"
+      ],
+      "personal_takeaway": "这个项目让我重新回到硬件那一侧。\n\n做 AI 产品时，误差常常是一个可以被讨论的体验问题；\n在传感器融合里，误差是一个必须被量出来的数。\n\n0.15 m 和 0.10 m 听起来差别不大，\n但背后是同步、标定和验证流程的差别。",
+      "technologies": [
+        "C#",
+        "MATLAB",
+        "Python",
+        "ADT7880",
+        "Livox MID-70",
+        "Open3D"
+      ],
+      "github": "https://github.com/tulip627722-byte/signal-processing-multimodal-fusion",
+      "visibility": "public"
+    },
+    {
+      "id": "loom",
+      "name": "Loom · 本地多智能体工作台",
+      "type": "Agent / AI Coding",
+      "period": "2026.10 - 至今",
+      "status": "building",
+      "one_liner": "把 Coding Agent 做成一个有审批、有记忆、有产出预览的工作台。",
+      "background": "用现成的 Coding Agent 时，最难受的不是它不会写，而是它太自由：\n改了什么、为什么改、能不能回退，都不够清楚。",
+      "key_design": [
+        "Planner / Executor / UI / Research / Reviewer 五个角色分工",
+        "Plan 与命令双审批，关键动作必须人工确认",
+        "每个写任务独立 Git worktree，失败可以回退",
+        "SQLite WAL + FTS5 项目记忆，跨会话保留上下文",
+        "Tauri 2 + React 桌面端，模型可以自由切换"
+      ],
+      "evidence": [
+        "基于 DeepSeek Harness 改造",
+        "SSE 实时事件流与中断恢复",
+        "产出预览与文件级审阅",
+        "Windows Credential Manager 凭证管理"
+      ],
+      "personal_takeaway": "做完 Loom 之后，我对 Agent 的判断标准变了一个：\n不是它一次能写多少代码，\n而是它出错的时候，我能不能看清楚、能不能收回来。",
+      "technologies": [
+        "Tauri 2",
+        "React",
+        "TypeScript",
+        "Rust",
+        "SQLite"
+      ],
+      "github": "https://github.com/tulip627722-byte/loom",
+      "visibility": "public"
+    },
+    {
+      "id": "plant-phenotyping",
+      "name": "Kinect V2 植物三维重建",
+      "type": "3D Vision / 课程项目",
+      "period": "2026.09 - 2026.11",
+      "status": "completed",
+      "one_liner": "用 36 组多视角 RGB-D 数据，把一盆绿植重建成能测量的三维模型。",
+      "background": "植物表型如果没有三维模型，株高、冠幅、叶面积就只能靠尺子和人工记录。\n多视角重建能把这件事变成一条可复现的流程。",
+      "key_design": [
+        "深度图去畸变并与彩色图对齐，反投影为彩色点云",
+        "空间范围 + HSV + 人工掩膜分割花盆与植株",
+        "旋转台初始位姿估计 + Point-to-Plane ICP 配准",
+        "TSDF 融合 → 全局去噪 → Poisson 建面",
+        "DBSCAN 与 PCA 提取株高、冠幅、叶面积、叶片数量与叶倾角"
+      ],
+      "evidence": [
+        "36 组多视角 RGB-D",
+        "配准 → 融合 → 建面 → 测量 完整链路",
+        "输出带尺度的 Mesh 与表型参数"
+      ],
+      "personal_takeaway": "这是我第一次把“看得见”变成“量得到”。\n\n点云好不好看没那么重要，\n重要的是同一个盆、换一次拍摄，\n量出来的株高能不能对得上。",
+      "technologies": [
+        "Python",
+        "Open3D",
+        "OpenCV",
+        "NumPy",
+        "scikit-learn"
+      ],
+      "github": "https://github.com/tulip627722-byte/kinect-v2-plant-reconstruction",
+      "visibility": "public"
+    },
+    {
+      "id": "ros2-rover",
+      "name": "ROS 2 智能小车建图与导航",
+      "type": "Robotics / 课程项目",
+      "period": "2026.09 - 2026.11",
+      "status": "completed",
+      "one_liner": "在 Gazebo 里从零搭一台差速小车，带它建图、规划、避障到终点。",
+      "background": "导航听起来是一个算法问题，实际做起来一半时间在描述机器人、配置话题和调参数。",
+      "key_design": [
+        "Xacro / URDF 描述差速底盘与激光雷达",
+        "Gazebo 搭建 8 m × 5 m 障碍物场景并发布 /scan",
+        "slam_toolbox 完成二维栅格建图",
+        "Nav2 + AMCL + NavFn + DWB 完成定位、规划与控制",
+        "建图、导航、模型显示与地图保存脚本"
+      ],
+      "evidence": [
+        "Gazebo 仿真场景搭建",
+        "SLAM 建图 → Nav2 导航 完整链路",
+        "课程报告与演示录屏"
+      ],
+      "personal_takeaway": "真正跑通一次导航之后，我对“机器人”的理解从算法变成了系统：\n坐标变换、时间同步、参数和传感器，缺一个都跑不起来。",
+      "technologies": [
+        "ROS 2 Humble",
+        "Gazebo",
+        "SLAM Toolbox",
+        "Nav2"
+      ],
+      "github": "https://github.com/tulip627722-byte/ros2-smart-rover-navigation",
+      "visibility": "public"
     }
   ],
   "technical_background": {
@@ -382,6 +508,10 @@
         "React",
         "TypeScript",
         "Next.js",
+        "C / STM32",
+        "ROS 2",
+        "Open3D",
+        "Tauri",
         "嵌入式",
         "硬件"
       ]
@@ -508,6 +638,50 @@
         "Personal Product",
         "Building"
       ]
+    },
+    {
+      "date": "2026.09",
+      "type": "build",
+      "title": "把 STM32 课设整理成仓库",
+      "description": "倒立摆、RFID 钱包、Modbus 湿度计，\n把散在硬盘里的课设整理成能复现、能讲清楚的工程。",
+      "tags": [
+        "STM32",
+        "Embedded",
+        "Hardware"
+      ]
+    },
+    {
+      "date": "2026.10",
+      "type": "learning",
+      "title": "重新回到三维与机器人",
+      "description": "用 Kinect 做植物三维重建，\n在 ROS 2 里从零搭一台会建图、会导航的小车。",
+      "tags": [
+        "3D Vision",
+        "ROS 2",
+        "Robotics"
+      ]
+    },
+    {
+      "date": "2026.11",
+      "type": "build",
+      "title": "开始做 Loom",
+      "description": "把 Coding Agent 的工作台重做了一遍：\n计划审批、双 Agent 评审、每个写任务独立 worktree。",
+      "tags": [
+        "Agent",
+        "Tauri",
+        "Coding Agent"
+      ]
+    },
+    {
+      "date": "2026.12",
+      "type": "milestone",
+      "title": "三路传感器终于对齐",
+      "description": "相机、毫米波雷达和激光雷达接进同一条时间轴，\n相机–雷达外参误差从 0.473 m 降到 0.150 m，五组实验平均 0.102 m。",
+      "tags": [
+        "Multimodal",
+        "Sensor Fusion",
+        "Calibration"
+      ]
     }
   ],
   "interests": {
@@ -551,7 +725,7 @@
     "experience_story": "小鹏是我进入 AI 产品的一次重要转折。\n\n在智能座舱 AI 多模态产品里，\n我开始真正面对一个问题：\n\n用户说出来的话是混乱的、跳跃的、非线性的，\n但机器背后的执行路径却往往是固定的。\n\n我开始通过 Badcase 归因、\n断点定位、策略设计和评测，\n去理解 AI 产品为什么会失败。\n\n后来到了蔚来，\n我开始继续往下走。\n\n从“怎么把一个 AI 产品做好”，\n到“Agent 到底应该怎么工作”。\n\n我开始研究 Memory、Skill、Task、Workflow、\nHarness 和 Coding Agent。\n\n这时候我发现，\nAI 产品真正有意思的地方，\n可能不只是模型本身，\n而是模型怎么和产品、工具、规则、上下文以及真实工作连接起来。",
     "hardware_story": "但我也不想因为现在做 AI，\n就把硬件和嵌入式那一部分的自己丢掉。\n\n智能制造是我最早理解机器的入口。\n\nX-bort 则让我第一次真正把硬件、\n用户需求、产品和商业放在一起。\n\n那时候面对的不是一个模型效果问题，\n而是一个真实的产品问题：\n\n用户到底有没有这个需求？\n产品应该长什么样？\n为什么愿意买？\n能不能做出来？\n有没有人愿意投钱？\n\n这段经历让我发现，\n我其实很喜欢这种从 0 到 1 的过程。",
     "builder_story": "黑客松、Vibecoding 和 Life Git，\n是我另外一面。\n\n我很容易对一些奇怪的 idea 产生兴趣。\n\n如果只是讨论，我可能很快就忘了。\n\n但如果真的觉得有意思，\n我就会想：\n\n能不能直接做一个？\n\n所以我喜欢 Hackathon，\n喜欢 Vibecoding，\n也喜欢自己做一些看起来“不一定有用”的东西。\n\nLife Git 就是最近的一个例子。\n\n我突然觉得：\n如果代码可以用 Git 记录版本，\n那人生呢？\n\n然后我就开始做了。",
-    "current_state": "现在的我，正在越来越靠近 AI。\n\n但我不想把自己定义成“Agent 产品经理”。\n\nAgent 是我现在正在深入的一条技术和产品方向，\n但不是我的边界。\n\n我依然对硬件、嵌入式、AI 多模态、\n产品、创业、黑客松和各种新技术感兴趣。\n\n我也不知道最后会走到哪里。\n\n但我希望自己一直保持一件事情：\n\n看到有意思的问题，\n就去把它拆开。\n\n觉得有意思的东西，\n就去做出来。",
+    "current_state": "现在的我，正在越来越靠近 AI。\n\n但我不想把自己定义成“Agent 产品经理”。\n\nAgent 是我现在正在深入的一条技术和产品方向，\n但不是我的边界。\n\n最近我又把硬件和传感器捡了回来：\n从 STM32 课设，到 Kinect 植物三维重建，再到毫米波雷达、相机和激光雷达的实时融合。\n\n做 AI 产品久了，会习惯讨论“体验好不好”；\n而硬件会逼着你把“误差到底多大”量出来。\n\n我依然对硬件、嵌入式、AI 多模态、\n产品、创业、黑客松和各种新技术感兴趣。\n\n我也不知道最后会走到哪里。\n\n但我希望自己一直保持一件事情：\n\n看到有意思的问题，\n就去把它拆开。\n\n觉得有意思的东西，\n就去做出来。",
     "personal_statement": "我不太确定自己最后会成为什么。\n\n可能继续做 AI 产品，\n可能去做 Agent，\n可能重新回到硬件，\n也可能跑去做一个完全没想过的东西。\n\n但我希望自己不要太早被一个标签定义。\n\n因为现在看来，\n我最喜欢的事情一直没有变：\n\n理解一个新东西，\n把它拆开，\n然后亲手做出来。"
   },
   "featured": [
